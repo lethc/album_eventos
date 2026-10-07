@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/content"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ivory">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="vertical"
+            android:padding="28dp">
+
+            <TextView
+                style="@style/Eyebrow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="EL ÁLBUM DE NUESTRA BODA" />
+
+            <Space
+                android:layout_width="1dp"
+                android:layout_height="16dp" />
+
+            <TextView
+                android:id="@+id/demo_badge"
+                style="@style/Eyebrow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="12dp"
+                android:text="DEMOSTRACIÓN · SIN ENVÍOS REALES"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/auth_title"
+                style="@style/Title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Qué alegría verte" />
+
+            <Space
+                android:layout_width="1dp"
+                android:layout_height="12dp" />
+
+            <TextView
+                style="@style/Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="Entra con tu correo o crea una cuenta para compartir tus recuerdos." />
+
+            <Space
+                android:layout_width="1dp"
+                android:layout_height="28dp" />
+
+            <EditText
+                android:id="@+id/register_name"
+                style="@style/Field"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:autofillHints="personName"
+                android:hint="Tu nombre"
+                android:inputType="textPersonName|textCapWords"
+                android:maxLength="60"
+                android:maxLines="1"
+                android:visibility="gone" />
+
+            <Space
+                android:id="@+id/register_name_spacing"
+                android:layout_width="1dp"
+                android:layout_height="12dp"
+                android:visibility="gone" />
+
+            <EditText
+                android:id="@+id/email"
+                style="@style/Field"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:autofillHints="emailAddress"
+                android:hint="Correo electrónico"
+                android:inputType="textEmailAddress"
+                android:maxLines="1" />
+
+            <Space
+                android:layout_width="1dp"
+                android:layout_height="12dp" />
+
+            <EditText
+                android:id="@+id/password"
+                style="@style/Field"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:autofillHints="password"
+                android:hint="Contraseña · mínimo 6 caracteres"
+                android:inputType="textPassword"
+                android:maxLines="1"
+                android:saveEnabled="false" />
+
+            <Space
+                android:layout_width="1dp"
+                android:layout_height="12dp" />
+
+            <EditText
+                android:id="@+id/confirm_password"
+                style="@style/Field"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Repite tu contraseña"
+                android:inputType="textPassword"
+                android:maxLines="1"
+                android:saveEnabled="false"
+                android:visibility="gone" />
+
+            <Space
+                android:layout_width="1dp"
+                android:layout_height="22dp" />
+
+            <Button
+                android:id="@+id/primary"
+                style="@style/PrimaryButton"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:text="Entrar al álbum" />
+
+            <Space
+                android:layout_width="1dp"
+                android:layout_height="10dp" />
+
+            <Button
+                android:id="@+id/secondary"
+                style="@style/SecondaryButton"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:text="Soy nuevo · Crear cuenta" />
+
+            <Space
+                android:layout_width="1dp"
+                android:layout_height="12dp" />
+
+            <Button
+                android:id="@+id/forgot"
+                style="@style/TextActionButton"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_gravity="center_horizontal"
+                android:text="Olvidé mi contraseña" />
+
+            <Space
+                android:layout_width="1dp"
+                android:layout_height="4dp" />
+
+            <Button
+                android:id="@+id/back"
+                style="@style/TextActionButton"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_gravity="center_horizontal"
+                android:text="Volver a la bienvenida" />
+
+            <ProgressBar
+                android:id="@+id/progress"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="12dp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/status"
+                style="@style/Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/input_background"
+                android:padding="12dp"
+                android:text=""
+                android:visibility="gone" />
+        </LinearLayout>
+    </ScrollView>
+</FrameLayout>

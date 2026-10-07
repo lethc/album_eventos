@@ -1,0 +1,30 @@
+plugins {
+    id 'com.android.application'
+    id 'com.google.gms.google-services'
+}
+
+dependencies {
+    // Versión compatible con las herramientas AGP 8.10.1 de este proyecto Java.
+    implementation platform('com.google.firebase:firebase-bom:34.6.0')
+    implementation 'com.google.firebase:firebase-auth'
+    implementation 'com.google.firebase:firebase-database'
+}
+
+android {
+    namespace 'com.eduardo.album_eventos'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.eduardo.album_eventos'
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+        testInstrumentationRunner 'com.eduardo.album_eventos.WeddingSmokeTest'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

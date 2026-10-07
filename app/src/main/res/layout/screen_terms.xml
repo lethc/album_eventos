@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/content"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ivory">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="vertical"
+            android:padding="28dp">
+
+            <TextView
+                style="@style/Eyebrow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="EL ÁLBUM DE NUESTRA BODA" />
+
+            <Space
+                android:layout_width="1dp"
+                android:layout_height="16dp" />
+
+            <TextView
+                android:id="@+id/demo_badge"
+                style="@style/Eyebrow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="12dp"
+                android:text="DEMOSTRACIÓN · SIN ENVÍOS REALES"
+                android:visibility="gone" />
+
+            <TextView
+                style="@style/Title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Un recuerdo compartido" />
+
+            <Space
+                android:layout_width="1dp"
+                android:layout_height="12dp" />
+
+            <TextView
+                style="@style/Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="Antes de continuar, queremos que sepas cómo cuidaremos tus fotografías." />
+
+            <Space
+                android:layout_width="1dp"
+                android:layout_height="24dp" />
+
+            <TextView
+                style="@style/Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/input_background"
+                android:padding="20dp"
+                android:text="@string/terms_text" />
+
+            <Space
+                android:layout_width="1dp"
+                android:layout_height="12dp" />
+
+            <TextView
+                android:id="@+id/event_policy"
+                style="@style/Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/input_background"
+                android:padding="20dp"
+                android:text="Contacto y conservación" />
+
+            <Space
+                android:layout_width="1dp"
+                android:layout_height="12dp" />
+
+            <TextView
+                android:id="@+id/terms_version"
+                style="@style/Eyebrow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Consentimiento" />
+
+            <Space
+                android:layout_width="1dp"
+                android:layout_height="16dp" />
+
+            <CheckBox
+                android:id="@+id/accept"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:buttonTint="@color/rose_dark"
+                android:minHeight="60dp"
+                android:text="He leído y acepto los términos y el uso de mis fotos en el álbum y la proyección de esta boda."
+                android:textColor="@color/ink"
+                android:textSize="15sp" />
+
+            <Space
+                android:layout_width="1dp"
+                android:layout_height="18dp" />
+
+            <Button
+                android:id="@+id/primary"
+                style="@style/PrimaryButton"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:text="Aceptar y continuar" />
+
+            <Space
+                android:layout_width="1dp"
+                android:layout_height="10dp" />
+
+            <Button
+                android:id="@+id/secondary"
+                style="@style/SecondaryButton"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:text="Salir del álbum" />
+
+            <ProgressBar
+                android:id="@+id/progress"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="12dp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/status"
+                style="@style/Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/input_background"
+                android:padding="12dp"
+                android:text=""
+                android:visibility="gone" />
+        </LinearLayout>
+    </ScrollView>
+</FrameLayout>

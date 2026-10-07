@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "62193870228",
+    "firebase_url": "https://album-de-bodas-default-rtdb.firebaseio.com",
+    "project_id": "album-de-bodas",
+    "storage_bucket": "album-de-bodas.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:62193870228:android:d56da11187b84fad83db81",
+        "android_client_info": {
+          "package_name": "com.eduardo.album_eventos"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDyrKNeMRYaWe9Ni6fwmYG34RwdaNpbzbg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

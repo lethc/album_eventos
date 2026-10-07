@@ -1,0 +1,15 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    {
+      "collectionGroup": "posts",
+      "fieldPath": "imageBase64",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "posts",
+      "fieldPath": "message",
+      "indexes": []
+    }
+  ]
+}

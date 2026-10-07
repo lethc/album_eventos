@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#faf6ee"><title>El álbum de nuestra boda</title>
+  <link rel="stylesheet" href="styles.css"><script type="module" src="mural.js"></script>
+</head>
+<body>
+  <div class="ornaments" aria-hidden="true"><div class="botanical corner-left">❧</div><div class="botanical corner-right">❧</div></div>
+  <header class="masthead">
+    <div class="event-note"><span class="eyebrow">UN DÍA. MIL RECUERDOS.</span><span id="event-date">Una historia que apenas empieza</span></div>
+    <div class="title-block"><div class="eyebrow">EL ÁLBUM DE NUESTRA BODA</div><h1 id="couple">Nuestra boda</h1><div class="title-rule"><span>♥</span></div></div>
+    <div class="live-area"><span class="connection" id="connection">Preparando el álbum</span><span id="total">0 recuerdos con amor</span></div>
+  </header>
+  <main id="wall" class="wall" aria-label="Fotografías y felicitaciones de la boda">
+    <div id="empty" class="empty"><span class="empty-heart">♡</span><h2>Los mejores recuerdos se crean juntos</h2><p>Escanea la invitación, comparte tu foto<br>y deja unas palabras para los novios.</p></div>
+  </main>
+  <footer>
+    <div><span class="small-heart">♡</span><span id="rotation-label">Cada instante merece volver a verse</span></div>
+    <nav aria-label="Controles del mural">
+      <button id="pause" type="button" aria-pressed="false">Pausar movimiento</button>
+      <button id="fullscreen" type="button">Pantalla completa</button>
+      <button id="invite" type="button">Invitación QR</button>
+      <button id="demo-add" type="button" hidden>Nuevo recuerdo de muestra</button>
+      <button id="logout" type="button" hidden>Cerrar sesión</button>
+    </nav>
+  </footer>
+  <dialog id="setup" class="setup">
+    <div class="eyebrow">BIENVENIDOS A LA CELEBRACIÓN</div><div class="dialog-rings">♡</div>
+    <h2>Un lugar para cada recuerdo</h2><p id="setup-description">Accede con la cuenta de proyección de los anfitriones.</p>
+    <form id="login-form">
+      <label for="email">Correo de proyección</label><input id="email" name="email" type="email" autocomplete="username" required>
+      <label for="password">Contraseña</label><input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button class="primary" type="submit">Abrir el álbum</button>
+    </form>
+    <p id="login-error" class="error" role="status"></p>
+    <a class="secondary" href="?demo=1">Explorar la demostración</a>
+    <small>La demostración usa ilustraciones de muestra. Las publicaciones reales permanecen privadas.</small>
+  </dialog>
+  <dialog id="qr-dialog" class="qr-dialog">
+    <button class="close" id="close-qr" aria-label="Cerrar invitación">×</button><div class="eyebrow">REGÁLANOS UN RECUERDO</div>
+    <h2>Tu mirada también<br>es parte de esta historia</h2><img id="qr" alt="Código QR para abrir el álbum en Android" width="230" height="230">
+    <p>Escanea con tu teléfono Android.<br>La aplicación debe estar instalada.</p><a id="join-link" href="join">Ver la invitación</a>
+  </dialog>
+  <div id="toast" role="status" class="toast" hidden></div>
+</body>
+</html>

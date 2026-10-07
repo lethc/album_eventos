@@ -1,0 +1,10 @@
+<resources>
+    <color name="ivory">#FAF6EE</color>
+    <color name="paper">#FFFCF6</color>
+    <color name="ink">#493D38</color>
+    <color name="muted">#78665C</color>
+    <color name="rose">#AD6269</color>
+    <color name="rose_dark">#8E424D</color>
+    <color name="gold">#B39454</color>
+    <color name="line">#E8D9CA</color>
+</resources>

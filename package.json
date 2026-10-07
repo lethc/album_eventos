@@ -1,0 +1,20 @@
+{
+  "name": "album-de-bodas",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "configure": "node scripts/configure.mjs",
+    "test": "node tests/rotation.test.mjs && node tests/database-model.test.mjs",
+    "test:rules": "firebase emulators:exec --project demo-album-bodas --only firestore \"node tests/firestore-rules.mjs\"",
+    "test:database": "firebase emulators:exec --project demo-album-bodas --only database \"node tests/database-rules.mjs\""
+  },
+  "dependencies": {
+    "qrcode": "1.5.4"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^4.0.1",
+    "firebase": "^11.10.0",
+    "firebase-tools": "^14.10.1"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "firebase": { "apiKey": "COPIA_LA_API_KEY_WEB", "authDomain": "TU_PROYECTO.firebaseapp.com", "projectId": "TU_PROYECTO", "appId": "COPIA_EL_APP_ID_WEB", "databaseURL": "https://TU_PROYECTO-default-rtdb.firebaseio.com", "androidAppId": "COPIA_EL_APP_ID_ANDROID", "projectNumber": "COPIA_EL_NUMERO_PROYECTO", "storageBucket": "TU_PROYECTO.firebasestorage.app" },
+  "event": {
+    "eventId": "boda-demo",
+    "coupleNames": "Nuestra boda",
+    "eventDate": "Un día para recordar",
+    "hostContact": "Correo de contacto de los anfitriones",
+    "retention": "Indica una fecha concreta de eliminación del álbum",
+    "termsVersion": "2026-10-07",
+    "idleSeconds": 25,
+    "rotationSeconds": 14
+  }
+}

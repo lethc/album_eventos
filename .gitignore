@@ -1,0 +1,19 @@
+.gradle/
+.gradle-user-home/
+.idea/
+*.iml
+local.properties
+**/build/
+captures/
+.externalNativeBuild/
+.cxx/
+node_modules/
+firebase-debug.log
+firestore-debug.log
+database-debug.log
+ui-debug.log
+firebase.config.local.json
+
+# Local Firebase console captures and verification notes.
+/docs/firebase-*.png
+/docs/firebase-verification.txt

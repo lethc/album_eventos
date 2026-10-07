@@ -1,0 +1,61 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function eventPath(eventId) { return /databases/$(database)/documents/events/$(eventId); }
+    function consentPath(eventId) { return /databases/$(database)/documents/events/$(eventId)/consents/$(request.auth.uid); }
+    function active(eventId) { return get(eventPath(eventId)).data.active == true; }
+    function projector(eventId) {
+      return signedIn() && exists(/databases/$(database)/documents/events/$(eventId)/projectors/$(request.auth.uid))
+        && get(/databases/$(database)/documents/events/$(eventId)/projectors/$(request.auth.uid)).data.enabled == true;
+    }
+    match /events/{eventId} {
+      allow get: if signedIn();
+      allow list, write: if false;
+
+      match /projectors/{uid} {
+        allow get: if signedIn() && request.auth.uid == uid;
+        allow list, write: if false;
+      }
+      match /consents/{uid} {
+        allow get: if signedIn() && request.auth.uid == uid;
+        allow list, delete: if false;
+        allow create: if signedIn() && request.auth.uid == uid && active(eventId)
+          && request.resource.data.keys().hasOnly(['uid', 'version', 'photoCount', 'lastPostId', 'acceptedAt'])
+          && request.resource.data.uid == uid
+          && request.resource.data.version == get(eventPath(eventId)).data.termsVersion
+          && request.resource.data.photoCount == 0
+          && request.resource.data.lastPostId == ''
+          && request.resource.data.acceptedAt == request.time;
+        // El contador se incrementa junto con el post; no permite disminuirlo ni reiniciarlo.
+        allow update: if signedIn() && request.auth.uid == uid && active(eventId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['photoCount', 'lastPostId'])
+          && request.resource.data.photoCount == resource.data.photoCount + 1
+          && request.resource.data.photoCount <= 10
+          && request.resource.data.lastPostId is string
+          && request.resource.data.lastPostId.matches('^[A-Za-z0-9_-]{1,64}$')
+          && !exists(/databases/$(database)/documents/events/$(eventId)/posts/$(request.resource.data.lastPostId))
+          && getAfter(/databases/$(database)/documents/events/$(eventId)/posts/$(request.resource.data.lastPostId)).data.uid == uid
+          && getAfter(/databases/$(database)/documents/events/$(eventId)/posts/$(request.resource.data.lastPostId)).data.createdAt == request.time;
+      }
+      match /posts/{postId} {
+        allow read: if projector(eventId) || (signedIn() && resource.data.uid == request.auth.uid);
+        allow create: if signedIn() && active(eventId)
+          && request.resource.data.keys().hasOnly(['uid', 'author', 'message', 'imageBase64', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.author is string && request.resource.data.author.size() > 0 && request.resource.data.author.size() <= 60
+          && request.resource.data.message is string && request.resource.data.message.size() > 0 && request.resource.data.message.size() <= 280
+          && request.resource.data.imageBase64 is string
+          && request.resource.data.imageBase64.size() > 0 && request.resource.data.imageBase64.size() <= 240000
+          && request.resource.data.imageBase64.matches('^[A-Za-z0-9+/]+={0,2}$')
+          && request.resource.data.createdAt == request.time
+          && get(consentPath(eventId)).data.version == get(eventPath(eventId)).data.termsVersion
+          && getAfter(consentPath(eventId)).data.photoCount == get(consentPath(eventId)).data.photoCount + 1
+          && getAfter(consentPath(eventId)).data.photoCount <= 10
+          && getAfter(consentPath(eventId)).data.lastPostId == postId;
+        allow update: if false;
+        allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+      }
+    }
+  }
+}

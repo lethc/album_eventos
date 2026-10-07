@@ -1,0 +1,52 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "Usuarios": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid",
+        ".validate": "newData.hasChildren(['correo', 'createdAt']) && (newData.hasChild('nombre') || (data.exists() && !data.hasChild('nombre')))",
+        "uid": { ".validate": "newData.val() == $uid" },
+        "nombre": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60 && newData.val().matches(/.*[^ ].*/) && (!data.exists() || newData.val() == data.val())" },
+        "correo": { ".validate": "newData.isString() && newData.val() == auth.token.email" },
+        "createdAt": { ".validate": "newData.isNumber() && (data.exists() ? newData.val() == data.val() : newData.val() == now)" },
+        "$other": { ".validate": false }
+      }
+    },
+    "Eventos": {
+      "$evento": { ".read": "auth != null" }
+    },
+    "Proyectores": {
+      "$evento": {
+        "$uid": { ".read": "auth != null && auth.uid == $uid" }
+      }
+    },
+    "Albumes": {
+      "$evento": {
+        ".read": "auth != null && root.child('Proyectores').child($evento).child(auth.uid).child('enabled').val() == true",
+        "$uid": {
+          ".read": "auth != null && auth.uid == $uid",
+          ".write": "auth != null && auth.uid == $uid && (!newData.exists() || root.child('Eventos').child($evento).child('active').val() == true)",
+          ".validate": "newData.hasChildren(['version', 'acceptedAt', 'photoCount']) && newData.child('version').val() == root.child('Eventos').child($evento).child('termsVersion').val() && ((!data.exists() && newData.child('photoCount').val() == 0 && newData.child('acceptedAt').val() == now) || (data.exists() && newData.child('acceptedAt').val() == data.child('acceptedAt').val() && (newData.child('photoCount').val() == data.child('photoCount').val() || (newData.child('photoCount').val() == data.child('photoCount').val() + 1 && newData.child('publicaciones').child(newData.child('photoCount').val() + '').exists()))))",
+          "uid": { ".validate": "newData.val() == $uid" },
+          "version": { ".validate": "newData.isString()" },
+          "acceptedAt": { ".validate": "newData.isNumber()" },
+          "photoCount": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10 && newData.val() % 1 == 0" },
+          "publicaciones": {
+            "$slot": {
+              ".validate": "newData.hasChildren(['author', 'message', 'imageBase64', 'createdAt']) && $slot.matches(/^([1-9]|10)$/) && (data.exists() || ($slot == newData.parent().parent().child('photoCount').val() + '' && newData.parent().parent().child('photoCount').val() == data.parent().parent().child('photoCount').val() + 1 && newData.child('createdAt').val() == now))",
+              "uid": { ".validate": "newData.val() == $uid" },
+              "author": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60 && (data.exists() ? newData.val() == data.val() : newData.val() == root.child('Usuarios').child($uid).child('nombre').val())" },
+              "message": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 280 && (!data.exists() || newData.val() == data.val())" },
+              "imageBase64": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 240000 && newData.val().matches(/^[A-Za-z0-9+\/]+={0,2}$/) && (!data.exists() || newData.val() == data.val())" },
+              "createdAt": { ".validate": "newData.isNumber() && (!data.exists() || newData.val() == data.val())" },
+              "$other": { ".validate": false }
+            }
+          },
+          "$other": { ".validate": false }
+        }
+      }
+    }
+  }
+}
