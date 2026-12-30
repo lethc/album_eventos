@@ -36,6 +36,9 @@ public class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        // Desde Android 16 el sistema ya no llama a onBackPressed().
+        if (android.os.Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
         config = new EventConfig(this);
         firebase = new FirebaseRepository(config);
         getSharedPreferences("session", MODE_PRIVATE).edit().clear().apply();
@@ -301,10 +304,13 @@ public class MainActivity extends Activity {
         status.setVisibility(text == null || !text.isEmpty() ? View.VISIBLE : View.GONE);
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
     }
-    @Override public void onBackPressed() {
+    // Sólo hasta Android 15; en los siguientes responde el aviso registrado en onCreate.
+    @android.annotation.SuppressLint("GestureBackNavigation")
+    @Override public void onBackPressed() { goBack(); }
+    private void goBack() {
         if (busy) return;
         if (screen.equals("auth")) { screen = "welcome"; render(); }
-        else if (screen.equals("welcome")) super.onBackPressed();
+        else if (screen.equals("welcome")) finish();
         else new AlertDialog.Builder(this).setMessage("¿Quieres salir del álbum y cerrar tu sesión?")
                     .setPositiveButton("Salir", (dialog, which) -> logout()).setNegativeButton("Seguir aquí", null).show();
     }

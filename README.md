@@ -1,110 +1,91 @@
 # Álbum de bodas
 
-Android en Java y layouts XML, con Firebase Authentication (correo/contraseña), Realtime Database y mural web. La conexión sigue el esquema de Gestion502: plugin Google Services, app/google-services.json, FirebaseAuth.getInstance() y FirebaseDatabase.getInstance().getReference().
+Los invitados de una boda comparten sus fotos y felicitaciones desde el teléfono, y aparecen al momento en una pantalla grande durante la fiesta. Son dos partes: una app de Android en Java y un mural web, unidos por Firebase.
 
-## Acceder a la base de datos
+![El mural con las fotos y felicitaciones de los invitados](docs/capturas/mural.png)
 
-Proyecto activo: **album-de-bodas**, plan **Spark**. Abre [Realtime Database > Datos](https://console.firebase.google.com/project/album-de-bodas/database/album-de-bodas-default-rtdb/data). La URL del SDK es https://album-de-bodas-default-rtdb.firebaseio.com.
+| Bienvenida | Registro | Publicar | Enviado |
+|---|---|---|---|
+| ![Pantalla de bienvenida](docs/capturas/bienvenida.png) | ![Crear una cuenta](docs/capturas/registro.png) | ![Elegir la foto y escribir el mensaje](docs/capturas/publicar.png) | ![Confirmación del envío](docs/capturas/enviado.png) |
 
-```text
-Usuarios/{uid}                         nombre, correo, createdAt
-Eventos/boda-demo                      nombres, fecha, contacto, términos, active
-Albumes/boda-demo/{uid}                 consentimiento y contador
-Albumes/boda-demo/{uid}/publicaciones/1 foto, firma, mensaje y fecha
-Proyectores/boda-demo/{uid}/enabled     permiso para la pantalla grande
-```
+Las imágenes usan ilustraciones de muestra, no fotos de personas.
 
-Usuarios y Albumes aparecen cuando se registra un invitado y acepta los términos. El nombre se pide en el registro y se guarda en Usuarios/{uid}/nombre. Una cuenta anterior sin nombre lo completa una sola vez después de entrar. Firebase no conserva nodos vacíos. Las contraseñas se gestionan en Authentication; nunca se guardan en Usuarios. En [Authentication > Usuarios](https://console.firebase.google.com/project/album-de-bodas/authentication/users) puedes consultar los correos y UID.
+## Cómo funciona
 
-Los registros nuevos usan el UID únicamente como clave de la ruta, sin repetirlo dentro del perfil, álbum o publicación. Cada publicación conserva author, message, imageBase64 y createdAt; author se obtiene automáticamente del nombre del perfil y las reglas exigen que coincida. Esa copia permite mostrar la firma en el mural sin concederle acceso a los correos. Se admiten los campos uid de los datos anteriores para conservar las fotos y las cuentas existentes.
+1. El invitado instala la app y escanea el QR de la invitación, que abre la boda correcta.
+2. Crea su cuenta y acepta los términos de uso de sus fotos.
+3. Elige una foto o la toma con la cámara, escribe unas palabras y la envía. Puede compartir hasta diez.
+4. El mural la muestra arriba a la izquierda. Cuando la pantalla está llena y pasan 25 segundos sin fotos nuevas, va rotando todas.
 
-Para acceder desde Java, por ejemplo:
+La app comprime cada foto y le quita la ubicación y los demás datos EXIF antes de enviarla. Las fotos se guardan en Realtime Database, así que basta el plan gratuito de Firebase.
 
-```java
-FirebaseAuth auth = FirebaseAuth.getInstance();
-DatabaseReference evento = FirebaseDatabase.getInstance()
-    .getReference("Eventos").child("boda-demo");
-evento.get().addOnSuccessListener(snapshot -> {
-    String nombres = snapshot.child("coupleNames").getValue(String.class);
-});
-```
+<img src="docs/capturas/invitacion.png" alt="Invitación con el código QR, lista para imprimir" width="420">
 
-El usuario debe haber iniciado sesión para leer el evento. FirebaseRepository.java contiene las operaciones de registro, ingreso, recuperación de contraseña, consentimiento y publicación. La actividad ejecuta esas operaciones fuera del hilo de la interfaz. El SDK conserva la sesión y renueva sus tokens. Al actualizar desde la conexión REST anterior se requiere iniciar sesión una vez; las cuentas de Authentication siguen siendo las mismas.
+## Probar el mural
 
-## Ejecutar Android y el mural
+Con [Node.js](https://nodejs.org) 24.12 o posterior:
 
-Abre esta carpeta en Android Studio, sincroniza Gradle y ejecuta **app** en el dispositivo USB. APK: app/build/outputs/apk/debug/app-debug.apk. La app está registrada con el paquete com.eduardo.album_eventos y el archivo google-services.json corresponde a Album de Bodas.
-
-```powershell
+```bash
 npm ci
 npm start
 ```
 
-- [Mural real](http://localhost:3000).
-- [Mural de muestra](http://localhost:3000/?demo=1).
-- [Invitación QR](http://localhost:3000/join).
+- <http://localhost:3000/?demo=1>: mural de muestra, sin cuenta ni Firebase.
+- <http://localhost:3000>: mural real. Pide una cuenta autorizada por los anfitriones.
+- <http://localhost:3000/join>: invitación con el QR, para imprimir.
 
-El mural real necesita una cuenta de proyección. Registra la cuenta desde Android, copia su UID desde Authentication y, como anfitrión en la consola, crea **Proyectores/boda-demo/UID/enabled = true**, de tipo booleano. La ruta del campo es `Proyectores/boda-demo/UID/enabled`. Ingresa en el mural con ese correo y contraseña. Si faltan permisos, el mural muestra el UID y la ruta exacta que debes autorizar. Usa una cuenta destinada a los anfitriones, porque permite leer todas las fotos de la boda.
+Para verlo desde otro equipo de la misma red, usa `npm start -- --lan` y abre `http://IP_DE_ESTE_EQUIPO:3000`.
 
-Para otra computadora de la misma red:
+## Compilar la app
 
-```powershell
-npm start -- --lan
+Abre la carpeta en Android Studio y ejecuta **app**, o desde la terminal:
+
+```bash
+./gradlew assembleDebug
 ```
 
-Abre http://IP_DE_ESTA_PC:3000. El servidor sirve sólo web/. Desde un teléfono, localhost apunta al propio teléfono. El mural real necesita Internet para Firebase y el SDK; la demo usa ilustraciones locales.
+En Windows es `gradlew.bat assembleDebug`. El APK queda en `app/build/outputs/apk/debug/`. Funciona desde Android 7.
 
-## Flujo y fotos
+## Usar tu propio Firebase
 
-Instala la app y escanea el QR: bodaalbum://event/boda-demo abre la bienvenida. El QR no instala la aplicación. La bienvenida ofrece el botón «Quiero ser parte», que abre el acceso al álbum. El registro pide nombre, correo y contraseña; el inicio de sesión pide correo y contraseña. Después de aceptar los términos, los invitados eligen una foto de la galería o usan la cámara y escriben únicamente su felicitación. El nombre de la cuenta aparece como información y acompaña automáticamente las publicaciones. El envío se confirma después de guardarlo en Firebase.
+El repositorio apunta al proyecto de Firebase del autor. Para tu evento crea el tuyo:
 
-Cada JPEG se comprime y guarda en Base64 dentro de Realtime Database. No utiliza Cloud Storage ni requiere activar Blaze. Se eliminan EXIF y ubicación; se admiten fotos de entrada de hasta 30 MB, con máximo inicial de 1200 px, JPEG de hasta 180000 bytes y Base64 de hasta 240000 caracteres. Hay hasta diez publicaciones en el álbum de cada invitado, firma de 60 caracteres y mensaje de 280. La transacción guarda foto y contador juntos.
+1. En la [consola de Firebase](https://console.firebase.google.com) registra una app Android (`com.eduardo.album_eventos`) y una web, activa el acceso con correo y contraseña, y crea una Realtime Database cerrada.
+2. Copia `firebase.config.example.json` como `firebase.config.local.json` y complétalo con los datos de las dos apps y del evento.
+3. Aplica la configuración y publica las reglas:
 
-La [tarifa oficial de Realtime Database](https://firebase.google.com/pricing/) indica para Spark 1 GB almacenado, 10 GB de descargas al mes y 100 conexiones simultáneas. Recargar el mural descarga otra vez el álbum. Revisa Uso en la consola; al agotar la cuota pueden fallar operaciones. El proyecto conserva Spark.
-
-La foto más reciente aparece arriba a la izquierda. Tras llenar la cuadrícula y pasar 25 segundos sin nuevos envíos, rota cada 14 segundos con una cola aleatoria que recorre todas las fotos. Los tiempos se ajustan en la configuración. Incluye animación suave, pausa, pantalla completa y QR; respeta movimiento reducido.
-
-## Configuración y reglas
-
-El evento actual usa Nuestra boda y Un día para recordar. Personaliza Eventos/boda-demo en la consola, incluidos contacto y conservación. La conservación y retirada se gestionan manualmente. El texto del consentimiento está en app/src/main/res/values/strings.xml y corresponde a la versión 2026-10-07.
-
-Para otro proyecto, registra Android y web en Firebase, habilita Email/Password y crea Realtime Database inicialmente cerrada. Completa firebase.config.example.json en firebase.config.local.json con los identificadores públicos de ambas apps y la URL exacta de la base de datos:
-
-```powershell
+```bash
 npm run configure -- firebase.config.local.json
 npx firebase login
 npx firebase deploy --only database --project TU_PROJECT_ID
 ```
 
-El script prepara google-services.json, la configuración Android/web y firebase/realtime-seed.json. No escribe en Firebase. Importa el seed sólo en una base vacía; en una base con datos añade únicamente Eventos/EVENT_ID para evitar sobrescribir usuarios o fotos. También puedes descargar google-services.json desde Configuración del proyecto > Tus apps > Android.
+El primer comando solo escribe archivos locales. Después importa `firebase/realtime-seed.json` en la base vacía.
 
-Las reglas de firebase/database.rules.json permiten a cada invitado leer/escribir su perfil y álbum, exigen nombre en el registro y consentimiento para publicar, y comprueban tamaño, firma y contador. El nombre se completa una sola vez. Sólo Proyectores autorizados leen el mural completo. Los clientes no pueden crear permisos de proyección ni editar metadatos del evento. Las reglas de Gestion502 estaban abiertas; no se trasladó ese acceso público al álbum.
+La [guía para anfitriones](docs/guia-anfitriones.md) explica cómo autorizar la pantalla del mural, retirar una foto y cambiar los datos del evento.
 
-Para retirar una foto, los anfitriones eliminan Albumes/EVENT_ID/UID/publicaciones/NUMERO desde la consola; no disminuyas el contador de un álbum activo. Eliminar el álbum completo retira todas las fotos del invitado y permite volver a aceptar los términos. Borrar una cuenta de Authentication no borra sus datos automáticamente: retira primero su álbum y su perfil Usuarios/UID. Nunca publiques contraseñas o claves privadas de servicio en Android ni web.
+## Privacidad
 
-## Verificación
+- Cada invitado solo puede leer y escribir su propio álbum. El mural completo lo ven las cuentas que autorizan los anfitriones.
+- No se puede publicar sin haber aceptado los términos, y cada foto lleva el nombre con el que se registró la cuenta.
+- Lo exigen las [reglas de la base de datos](firebase/database.rules.json), no solo la app.
+- Los identificadores de Firebase del repositorio son públicos por diseño. No subas contraseñas ni claves de servicio.
 
-AGP 8.10.1, Gradle 8.11.1, Java 17, SDK 35, Android mínimo API 23, Firebase BoM 34.6.0 compatible con estas herramientas. Las fuentes de la aplicación son Java/XML.
+## Pruebas
 
-```powershell
-$env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'
-.\gradlew.bat assembleDebug assembleDebugAndroidTest lintDebug
-npm test
-$env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
-npm run test:database
+```bash
+./gradlew testDebugUnitTest lintDebug   # pantallas de la app, sin teléfono
+npm test                                # rotación y lectura del álbum
+npm run test:database                   # reglas, con el emulador de Firebase (necesita Java 21)
 ```
 
-Se verificaron compilación y Lint sin errores, cinco pruebas de rotación, lectura de publicaciones RTDB como arrays/objetos y 28 casos de reglas con el emulador oficial. En el teléfono M2101K6G por USB se comprobaron registro real con nombre, login, sesión, lectura del evento, consentimiento y foto/mensaje con firma automática en Realtime Database. Los datos y la cuenta sintéticos de la prueba se eliminaron. También pasó la prueba de bienvenida, nombre obligatorio en el registro, login sin nombre y publicación sin un campo de nombre editable. La cámara física y la proyección con una cuenta autorizada del anfitrión requieren su prueba durante el montaje del evento.
+Ninguna toca un proyecto real.
 
-Diagnóstico USB: powershell -ExecutionPolicy Bypass -File ./scripts/check-device.ps1. Si aparece unauthorized, desbloquea el teléfono y acepta la depuración USB.
+## Tecnologías
 
-## Datos anteriores
-
-Se copió a Albumes/boda-demo la publicación que existía en Firestore, manteniendo su UID, imagen, autor, mensaje, contador y versión de consentimiento. Las fechas se trasladaron con la precisión de segundos mostrada por la consola. El documento original y su consentimiento siguen conservados en Firestore; el mural nuevo lee Realtime Database. La retirada de esa foto debe incluir su copia original en Firestore para cumplir la solicitud de eliminación completa. Las cuentas de Authentication permanecen en el mismo proyecto. Las cuentas anteriores completan Usuarios/UID/nombre una sola vez al entrar en Android; la cuenta admin y su permiso de proyección se conservan.
-
-
-## Cuenta administradora del mural
-
-Correo: admin@gmail.com. UID: OXZFJMboXJgpeJ7OIUMKeo99eBP2.
-Se habilitó Proyectores/boda-demo/OXZFJMboXJgpeJ7OIUMKeo99eBP2/enabled = true (booleano), con autorización del propietario. Permite leer todas las fotos de boda-demo en el mural.
-Abre http://localhost:3000 e ingresa con ese correo y la contraseña que definiste directamente en Firebase. La contraseña no se guarda en el código ni en esta guía.
+| Parte | Con qué |
+|---|---|
+| App | Java 17, layouts XML, Android 7 a 16, Firebase BoM 35.3 |
+| Mural | HTML, CSS y JavaScript sin framework, Firebase JS 13.5 |
+| Servidor local | Node.js y `qrcode` |
+| Compilación | Android Gradle Plugin 9.5, Gradle 9.6 |

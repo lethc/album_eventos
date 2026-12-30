@@ -119,9 +119,9 @@ if (demo) {
 }
 async function startFirebase() {
   const [appApi, authApi, databaseApi] = await Promise.all([
-    import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js'),
-    import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js'),
-    import('https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js')
+    import('https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js'),
+    import('https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js'),
+    import('https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js')
   ]);
   const app = appApi.initializeApp(firebaseConfig); auth = authApi.getAuth(app); db = databaseApi.getDatabase(app); api = { ...authApi, ...databaseApi };
   // La cuenta de proyección permanece sólo durante la sesión del navegador.

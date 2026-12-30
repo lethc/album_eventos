@@ -3,28 +3,41 @@ plugins {
     id 'com.google.gms.google-services'
 }
 
-dependencies {
-    // Versión compatible con las herramientas AGP 8.10.1 de este proyecto Java.
-    implementation platform('com.google.firebase:firebase-bom:34.6.0')
-    implementation 'com.google.firebase:firebase-auth'
-    implementation 'com.google.firebase:firebase-database'
-}
-
 android {
-    namespace 'com.eduardo.album_eventos'
-    compileSdk 35
+    namespace = 'com.eduardo.album_eventos'
+    compileSdk = 37
 
     defaultConfig {
-        applicationId 'com.eduardo.album_eventos'
-        minSdk 23
-        targetSdk 35
-        versionCode 1
-        versionName '1.0'
-        testInstrumentationRunner 'com.eduardo.album_eventos.WeddingSmokeTest'
+        applicationId = 'com.eduardo.album_eventos'
+        minSdk = 24
+        targetSdk = 36
+        versionCode = 2
+        versionName = '1.1'
+        testInstrumentationRunner = 'com.eduardo.album_eventos.WeddingSmokeTest'
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_17
-        targetCompatibility JavaVersion.VERSION_17
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
+
+    testOptions {
+        unitTests.includeAndroidResources = true
+    }
+}
+
+// CAPTURAS=/ruta ./gradlew testDebugUnitTest guarda ahí las imágenes de las pantallas.
+tasks.withType(Test).configureEach {
+    maxHeapSize = '1200m'
+    def capturas = System.getenv('CAPTURAS')
+    if (capturas != null) systemProperty('capturas', capturas)
+}
+
+dependencies {
+    implementation platform('com.google.firebase:firebase-bom:35.3.0')
+    implementation 'com.google.firebase:firebase-auth'
+    implementation 'com.google.firebase:firebase-database'
+
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.18.1'
 }
