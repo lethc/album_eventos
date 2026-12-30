@@ -285,9 +285,15 @@ public class MainActivity extends Activity {
                 findViewById(R.id.progress).setVisibility(View.GONE);
                 enableInputs((ViewGroup) findViewById(R.id.content), true);
                 if (error == null) done.accept(finalResult);
-                else status(error instanceof java.io.IOException ? "Revisa tu conexión o el archivo seleccionado y vuelve a intentar." : error.getMessage());
+                else status(explain(error));
             });
         });
+    }
+    /** Los avisos propios son Exception; los de Android y Firebase llegan en inglés y no se muestran. */
+    static String explain(Exception error) {
+        if (error instanceof java.io.IOException) return "Revisa tu conexión o el archivo seleccionado y vuelve a intentar.";
+        if (error.getClass() == Exception.class) return error.getMessage();
+        return "La conexión está tardando. Revisa Internet y vuelve a intentar.";
     }
     private void enableInputs(ViewGroup group, boolean enabled) {
         for (int i = 0; i < group.getChildCount(); i++) {
@@ -303,6 +309,9 @@ public class MainActivity extends Activity {
         status.setText(text == null ? "No pudimos completar la solicitud." : text);
         status.setVisibility(text == null || !text.isEmpty() ? View.VISIBLE : View.GONE);
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        // El aviso queda al final de la pantalla: hay que bajar para que se vea.
+        if (status.getVisibility() == View.VISIBLE) status.post(() ->
+                status.requestRectangleOnScreen(new android.graphics.Rect(0, 0, status.getWidth(), status.getHeight())));
     }
     // Sólo hasta Android 15; en los siguientes responde el aviso registrado en onCreate.
     @android.annotation.SuppressLint("GestureBackNavigation")

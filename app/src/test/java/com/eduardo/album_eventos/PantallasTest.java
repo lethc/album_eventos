@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
+import android.graphics.Rect;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Looper;
@@ -21,6 +22,9 @@ import com.google.firebase.FirebaseOptions;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -109,6 +113,11 @@ public class PantallasTest {
         assertTrue(texto(pantalla, R.id.author).contains("Lucía"));
         pantalla.findViewById(R.id.primary).performClick();
         assertTrue(texto(pantalla, R.id.status).contains("foto"));
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(1, TimeUnit.SECONDS);
+        View aviso = pantalla.findViewById(R.id.status);
+        Rect visible = new Rect();
+        assertTrue("El aviso no se ve", aviso.getGlobalVisibleRect(visible));
+        assertEquals("El aviso se ve cortado", aviso.getHeight(), visible.height());
     }
 
     @Test public void unaFotoElegidaSeVeAlVolver() throws Exception {
@@ -137,6 +146,12 @@ public class PantallasTest {
         assertFalse(pantalla.isFinishing());
         pantalla.onBackPressed();
         assertTrue(pantalla.isFinishing());
+    }
+
+    @Test public void losErroresInternosNoSeMuestranEnIngles() {
+        assertEquals("Este correo ya tiene cuenta. Inicia sesión.", MainActivity.explain(new Exception("Este correo ya tiene cuenta. Inicia sesión.")));
+        assertTrue(MainActivity.explain(new TimeoutException("Timed out waiting for Task")).contains("Revisa Internet"));
+        assertTrue(MainActivity.explain(new ExecutionException(new Exception("Client is offline"))).contains("Revisa Internet"));
     }
 
     @Test public void elQrAbreLaBienvenidaDelEvento() {
